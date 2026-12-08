@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ORVIO</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root{--t:#f4f6ff;--m:rgba(244,246,255,.62);--g:rgba(255,255,255,.09);--b:rgba(255,255,255,.22);--a:#8ab4ff;--ok:#7ee8b0;--er:#ff8a9b}
+    *{box-sizing:border-box;margin:0}html,body{min-height:100%}
+    body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);background:#0a0c1c;overflow-x:hidden}
+    .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75}
+    .bg i:nth-child(1){width:46vmax;height:46vmax;background:#3b4cff;left:-12vmax;top:-12vmax}
+    .bg i:nth-child(2){width:38vmax;height:38vmax;background:#a23bff;right:-10vmax;top:18vh}
+    .bg i:nth-child(3){width:34vmax;height:34vmax;background:#00c2ff;left:20vw;bottom:-16vmax}
+    .glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid var(--b);border-radius:24px;
+    backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.28)}
+    .wrap{max-width:1040px;margin:0 auto;padding:24px 18px 60px}
+    nav{display:flex;align-items:center;gap:6px;padding:8px 10px;margin-bottom:26px;border-radius:999px;position:sticky;top:12px;z-index:5}
+    nav .logo{font-weight:700;letter-spacing:.22em;padding:0 14px;font-size:14px}nav .sp{flex:1}
+    .tab,.btn{border:1px solid transparent;background:none;color:var(--t);font:inherit;padding:9px 18px;border-radius:999px;cursor:pointer;transition:background .25s,border-color .25s}
+    .tab:hover{background:var(--g)}.tab.on{background:rgba(255,255,255,.16);border-color:var(--b);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+    .btn{background:linear-gradient(135deg,rgba(138,180,255,.55),rgba(162,59,255,.45));border-color:var(--b);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);font-weight:600}
+    .btn:hover{filter:brightness(1.15)}.btn.sm{padding:6px 14px;font-size:13px}.btn.gh{background:var(--g)}.btn:disabled{opacity:.5;cursor:wait}
+    h1{font-size:30px;font-weight:650;letter-spacing:-.02em}h2{font-size:20px;font-weight:600}.mu{color:var(--m)}
+    input, select, textarea { width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--b); background: #191c32; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; caret-color: #ffffff !important; font: inherit; opacity: 1 !important; outline: none; box-sizing: border-box; }
+    input:focus, select:focus, textarea:focus {border-color: var(--a);background: #222640;}
+    label{display:block;font-size:12px;color:var(--m);margin:0 0 6px 4px;text-transform:uppercase;letter-spacing:.08em}
+    .f{margin-bottom:14px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+    .auth{max-width:400px;margin:9vh auto 0;padding:34px}.seg{display:flex;padding:4px;border-radius:999px;background:rgba(0,0,0,.2);margin:18px 0}
+    .seg button{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+    .card{padding:20px}.card .fee{font-size:22px;font-weight:700;color:var(--ok)}.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;background:var(--g);border:1px solid var(--b)}
+    .pill.ok{color:var(--ok)}.route{margin:12px 0;color:var(--m);font-size:14px}.route b{color:var(--t);font-weight:500}
+    .ava{width:64px;height:64px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#8ab4ff,#a23bff);display:grid;place-items:center;font-weight:700;font-size:24px;flex:none;border:1px solid var(--b);overflow:hidden}
+    .ava.xl{width:110px;height:110px;font-size:42px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+    .bar{display:flex;gap:10px;margin-bottom:20px;padding:12px;align-items:center}.bar input{flex:1}.bar .btn{flex:none}
+    .stat{display:flex;gap:14px;margin-top:22px}.stat>div{flex:1;padding:16px;text-align:center;border-radius:18px;background:var(--g);border:1px solid var(--b)}.stat b{display:block;font-size:26px}
+    #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:12px 22px;z-index:20;opacity:0;pointer-events:none}
+    .hid{display:none!important}.empty{text-align:center;padding:50px;color:var(--m)}.err{color:var(--er);font-size:13px;min-height:18px;margin-bottom:8px}
+    .modal{position:fixed;inset:0;background:rgba(5,6,20,.5);display:grid;place-items:center;z-index:10;padding:18px}.modal .glass{width:min(420px,100%);padding:30px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="bg"><i></i><i></i><i></i></div><div id="app" class="wrap"></div>
+  <div id="toast" class="glass"></div>
+  <script>
+    const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const ROLE={customer:'Замовник',courier:"Кур'єр"};let me=null,view=null;
+    async function api(m,u,b){let r;try{r=await fetch('/api'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined})}catch{throw Object.assign(new Error('Немає зʼєднання з сервером'),{status:0})}
+    let d=null;try{d=await r.json()}catch{}
+    if(!r.ok){const x=d&&d.detail;throw Object.assign(new Error(typeof x==='string'?x:'Перевірте введені дані'),{status:r.status})}return d}
+    function toast(t,bad){const e=$('#toast');e.textContent=t;e.style.color=bad?'var(--er)':'var(--t)';gsap.killTweensOf(e);gsap.fromTo(e,{opacity:0,y:20},{opacity:1,y:0,duration:.4,ease:'power3.out'});gsap.to(e,{opacity:0,y:10,delay:3,duration:.4})}
+    const ava=(u,c='')=>u.avatar?`<img class="ava ${c}" src="${u.avatar}" alt="">`:`<div class="ava ${c}">${esc((u.username||'?')[0].toUpperCase())}</div>`;
+    function enter(sel,o={}){gsap.from(sel,{opacity:0,y:28,scale:.97,duration:.7,ease:'power3.out',stagger:.07,clearProps:'all',...o})}
+    gsap.to('.bg i:nth-child(1)',{x:'12vw',y:'10vh',duration:14,repeat:-1,yoyo:true,ease:'sine.inOut'});
+    gsap.to('.bg i:nth-child(2)',{x:'-14vw',y:'-8vh',duration:17,repeat:-1,yoyo:true,ease:'sine.inOut'});
+    gsap.to('.bg i:nth-child(3)',{x:'10vw',y:'-12vh',duration:19,repeat:-1,yoyo:true,ease:'sine.inOut'});
+
+    function loginView(){
+    let mode='login',role='customer';
+    $('#app').innerHTML=`<div class="glass auth"><h1 style="letter-spacing:.22em;font-size:22px">ORVIO</h1><p class="mu" style="margin-top:4px">Сервіс доставки</p>
+    <div class="seg glass" id="mode" style="border-radius:999px"><button class="tab on" data-v="login">Вхід</button><button class="tab" data-v="register">Реєстрація</button></div>
+    <div class="f"><label>Імʼя користувача</label><input id="u" autocomplete="username"></div>
+    <div class="f"><label>Пароль</label><input id="p" type="password" autocomplete="current-password"></div>
+    <div class="f hid" id="rl"><label>Роль</label><div class="seg glass" style="margin:0;border-radius:999px"><button class="tab on" data-r="customer">Замовник</button><button class="tab" data-r="courier">Кур'єр</button></div></div>
+    <div class="err" id="e"></div><button class="btn" id="go" style="width:100%;padding:13px">Увійти</button></div>`;
+    // enter('.auth>*',{y:18});
+    document.querySelectorAll('#mode .tab').forEach(b=>b.onclick=()=>{mode=b.dataset.v;document.querySelectorAll('#mode .tab').forEach(x=>x.classList.toggle('on',x===b));$('#rl').classList.toggle('hid',mode!=='register');$('#go').textContent=mode==='login'?'Увійти':'Створити акаунт';$('#e').textContent=''});
+    document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b))});
+    const go=async()=>{const u=$('#u').value.trim(),p=$('#p').value,btn=$('#go');$('#e').textContent='';
+      if(!u||!p){$('#e').textContent='Заповніть усі поля';gsap.fromTo('.auth',{x:-8},{x:0,duration:.5,ease:'elastic.out(1,.3)'});return}
+      btn.disabled=true;try{
+      if(mode==='register'){await api('POST','/auth/register',{username:u,password:p,role})}
+      const r=await api('POST','/auth/login',{username:u,password:p,role});
+      me=await api('GET','/me');if(r.needs_role||me.needs_role)return pickRole();start()
+      }catch(x){$('#e').textContent=x.message;gsap.fromTo('.auth',{x:-8},{x:0,duration:.5,ease:'elastic.out(1,.3)'})}btn.disabled=false};
+    $('#go').onclick=go;['u','p'].forEach(i=>$('#'+i).onkeydown=e=>e.key==='Enter'&&go());
+    }
+    function pickRole(){document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="rm"><div class="glass"><h2>Хто ви?</h2><p class="mu" style="margin:8px 0 20px">Для цього акаунта роль ще не збережена</p><div class="row"><button class="btn" data-r="customer">Замовник</button><button class="btn" data-r="courier">Кур'єр</button></div></div></div>`);
+    gsap.from('#rm .glass',{scale:.85,opacity:0,duration:.5,ease:'back.out(1.7)'});
+    document.querySelectorAll('#rm [data-r]').forEach(b=>b.onclick=async()=>{try{await api('POST','/me/role',{role:b.dataset.r});me=await api('GET','/me');$('#rm').remove();start()}catch(x){toast(x.message,1)}})}
+
+    function shell(){
+    const tabs=me.role==='courier'?[['catalog','Каталог']]:[['order','Замовлення'],['couriers',"Кур'єри"]];tabs.push(['cabinet','Кабінет']);
+    $('#app').innerHTML=`<nav class="glass"><span class="logo">ORVIO</span>${tabs.map(t=>`<button class="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}<span class="sp"></span><button class="btn gh sm" id="out">Вийти</button></nav><main id="main"></main>`;
+    gsap.from('nav',{y:-40,opacity:0,duration:.7,ease:'power3.out'});
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));$('#out').onclick=async()=>{await api('POST','/auth/logout').catch(()=>{});me=null;loginView()};
+    }
+    function start(){shell();show(me.role==='courier'?'catalog':'order')}
+    async function show(v){view=v;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
+    const mn=$('#main');await gsap.to(mn,{opacity:0,y:10,duration:.15}).then();mn.innerHTML='';gsap.set(mn,{opacity:1,y:0});
+    try{await ({catalog,order,couriers,cabinet})[v](mn)}catch(x){if(x.status===401){me=null;loginView()}else mn.innerHTML=`<div class="glass empty">${esc(x.message)}</div>`}}
+
+    const orderCard=o=>`<div class="glass card" data-id="${o.id}"><div class="top"><span class="pill">${esc(o.category)}</span><span class="pill ${o.picked_up?'ok':''}">${o.picked_up?'Взято':'Вільне'}</span></div>
+    <div class="fee">${esc(o.delivery_fee)} ₴</div><div class="route"><b>${esc(o.city)}</b><br>${esc(o.location_from)} → ${esc(o.location_to)}</div>
+    <div class="mu" style="font-size:13px;min-height:20px">${esc(o.comment)}</div>
+    <div class="top" style="margin:14px 0 0"><span class="mu" style="font-size:12px">#${o.id}</span>${o.picked_up?`<span class="mu" style="font-size:13px">${o.courier?esc(o.courier):''}</span>`:`<button class="btn sm" data-pick="${o.id}">Взяти</button>`}</div></div>`;
+    async function catalog(mn){
+    mn.innerHTML=`<div class="top"><h1>Каталог замовлень</h1></div><div class="glass bar"><input id="city" placeholder="Пошук за містом…"><button class="btn" id="s">Знайти</button><button class="btn gh" id="r">Всі</button></div><div class="grid" id="l"></div>`;
+    const load=async()=>{const c=$('#city').value.trim();const d=await api('GET',c?'/orders/city/'+encodeURIComponent(c):'/orders');
+      $('#l').innerHTML=d.length?d.slice().reverse().map(orderCard).join(''):'<div class="glass empty" style="grid-column:1/-1">Замовлень не знайдено</div>';enter('#l>*',{y:34,stagger:.05});
+      document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('PUT','/orders/'+b.dataset.pick+'/pick');toast('Замовлення взято');load()}
+      catch(x){b.disabled=false;toast(x.status===404?'API не дозволив: замовлення належить іншому користувачу':x.message,1)}})};
+    $('#s').onclick=()=>load().catch(x=>toast(x.message,1));$('#r').onclick=()=>{$('#city').value='';load().catch(x=>toast(x.message,1))};$('#city').onkeydown=e=>e.key==='Enter'&&$('#s').click();
+    enter('#main>*',{stagger:.1});await load()}
+    function order(mn){
+    const F=[['category','Категорія','Їжа, документи…'],['city','Місто',''],['location_from','Звідки',''],['location_to','Куди',''],['delivery_fee','Оплата кур\'єру, ₴','']];
+    mn.innerHTML=`<h1 style="margin-bottom:20px">Нове замовлення</h1><div class="glass card" style="max-width:640px;padding:30px"><div class="row">${F.slice(0,2).map(f=>`<div class="f"><label>${f[1]}</label><input id="${f[0]}" placeholder="${f[2]}"></div>`).join('')}</div>
+    <div class="row">${F.slice(2,4).map(f=>`<div class="f"><label>${f[1]}</label><input id="${f[0]}"></div>`).join('')}</div>
+    <div class="f"><label>${F[4][1]}</label><input id="delivery_fee" type="number" min="0"></div><div class="f"><label>Коментар</label><input id="comment"></div><div class="err" id="e"></div><button class="btn" id="add" style="padding:13px 30px">Створити замовлення</button></div>`;
+    enter('#main>*',{stagger:.1});
+    $('#add').onclick=async()=>{const b={};['category','city','location_from','location_to','delivery_fee','comment'].forEach(k=>b[k]=$('#'+k).value);$('#e').textContent='';$('#add').disabled=true;
+      try{const o=await api('POST','/orders',b);toast('Замовлення #'+o.id+' створено');me.created=(me.created||0)+1;['category','city','location_from','location_to','delivery_fee','comment'].forEach(k=>$('#'+k).value='');gsap.fromTo('.card',{scale:.98},{scale:1,duration:.6,ease:'elastic.out(1,.4)'})}
+      catch(x){$('#e').textContent=x.message}$('#add').disabled=false}}
+    async function couriers(mn){const d=await api('GET','/couriers');
+    mn.innerHTML=`<h1 style="margin-bottom:20px">Кур'єри</h1><div class="grid">${d.length?d.map(c=>`<div class="glass card" style="cursor:pointer" data-c="${esc(c.username)}"><div class="top" style="justify-content:flex-start;gap:16px">${ava(c)}<div><h2>${esc(c.username)}</h2><span class="mu">Взято замовлень: ${c.taken}</span></div></div></div>`).join(''):'<div class="glass empty" style="grid-column:1/-1">Кур\'єрів поки немає</div>'}</div>`;
+    enter('#main h1,.grid>*');
+    document.querySelectorAll('[data-c]').forEach(e=>{e.onmouseenter=()=>gsap.to(e,{y:-5,duration:.3});e.onmouseleave=()=>gsap.to(e,{y:0,duration:.3});e.onclick=async()=>{try{const c=await api('GET','/couriers/'+encodeURIComponent(e.dataset.c));
+      document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="cm"><div class="glass"><div style="display:flex;justify-content:center;margin-bottom:16px">${ava(c,'xl')}</div><h2>${esc(c.username)}</h2><p class="mu">Кур'єр · з ${new Date(c.since).toLocaleDateString('uk-UA')}</p><div class="stat"><div><b>${c.taken}</b><span class="mu">взято</span></div></div><button class="btn gh" id="cc" style="margin-top:22px">Закрити</button></div></div>`);
+      gsap.from('#cm .glass',{scale:.85,opacity:0,duration:.5,ease:'back.out(1.7)'});const cl=()=>$('#cm').remove();$('#cc').onclick=cl;$('#cm').onclick=ev=>ev.target.id==='cm'&&cl()}catch(x){toast(x.message,1)}}})}
+    async function cabinet(mn){me=await api('GET','/me');
+    const st=me.role==='courier'?[[me.taken,'взято замовлень']]:[[me.created,'створено замовлень']];
+    mn.innerHTML=`<h1 style="margin-bottom:20px">Кабінет</h1><div class="glass card" style="max-width:520px;padding:32px;text-align:center"><div id="av" style="display:flex;justify-content:center">${ava(me,'xl')}</div>
+    <h2 style="margin-top:16px">${esc(me.username)}</h2><span class="pill" style="margin-top:8px">${ROLE[me.role]}</span><div class="stat">${st.map(s=>`<div><b>${s[0]}</b><span class="mu">${s[1]}</span></div>`).join('')}</div>
+    <input type="file" id="fi" accept="image/png,image/jpeg,image/webp" class="hid"><button class="btn" id="up" style="margin-top:24px">Змінити фото профілю</button></div>`;
+    enter('#main>*',{stagger:.1});
+    $('#up').onclick=()=>$('#fi').click();
+    $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),url=URL.createObjectURL(f);
+      im.onload=async()=>{const s=256,c=document.createElement('canvas');c.width=c.height=s;const k=Math.max(s/im.width,s/im.height),w=im.width*k,h=im.height*k;
+      c.getContext('2d').drawImage(im,(s-w)/2,(s-h)/2,w,h);URL.revokeObjectURL(url);
+      try{me={...me,...await api('POST','/me/avatar',{image:c.toDataURL('image/jpeg',.85)})};$('#av').innerHTML=ava(me,'xl');gsap.from('#av .ava',{scale:.5,opacity:0,duration:.6,ease:'back.out(2)'});toast('Фото оновлено')}catch(x){toast(x.message,1)}};
+      im.onerror=()=>toast('Не вдалося прочитати файл',1);im.src=url}}
+    (async()=>{try{me=await api('GET','/me');me.needs_role?(loginView(),pickRole()):start()}catch{loginView()}})();
+  </script>
+</body>
+</html>
