@@ -16,6 +16,7 @@
     .glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid var(--b);border-radius:24px;
     backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.28)}
+    .logo-img{width:auto;height:90px;display:block;flex-shrink:0;}
     .wrap{max-width:1040px;margin:0 auto;padding:24px 18px 60px}
     nav{display:flex;align-items:center;gap:6px;padding:8px 10px;margin-bottom:26px;border-radius:999px;position:sticky;top:12px;z-index:5}
     nav .logo{font-weight:700;letter-spacing:.22em;padding:0 14px;font-size:14px}nav .sp{flex:1}
@@ -59,7 +60,7 @@
 
     function loginView(){
     let mode='login',role='customer';
-    $('#app').innerHTML=`<div class="glass auth"><h1 style="letter-spacing:.22em;font-size:22px">ORVIO</h1><p class="mu" style="margin-top:4px">Сервіс доставки</p>
+    $('#app').innerHTML=`<div class="glass auth"><img src="orvio_logo.png" alt="ORVIO" style="width:180px;height:120px;object-fit:contain;display:block;margin:0 auto;"><p class="mu" style="margin-top:4px">Сервіс доставки</p>
     <div class="seg glass" id="mode" style="border-radius:999px"><button class="tab on" data-v="login">Вхід</button><button class="tab" data-v="register">Реєстрація</button></div>
     <div class="f"><label>Імʼя користувача</label><input id="u" autocomplete="username"></div>
     <div class="f"><label>Пароль</label><input id="p" type="password" autocomplete="current-password"></div>
@@ -75,7 +76,7 @@
       const r=await api('POST','/auth/login',{username:u,password:p,role});
       me=await api('GET','/me');if(r.needs_role||me.needs_role)return pickRole();start()
       }catch(x){$('#e').textContent=x.message;gsap.fromTo('.auth',{x:-8},{x:0,duration:.5,ease:'elastic.out(1,.3)'})}btn.disabled=false};
-    $('#go').onclick=go;['u','p'].forEach(i=>$('#'+i).onkeydown=e=>e.key==='Enter'&&go());
+    $('#go').onclick=go;['u','p'].forEach(i=>$('#'+i).onkeydown=e=>{if(e.key==='Enter')go()});
     }
     function pickRole(){document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="rm"><div class="glass"><h2>Хто ви?</h2><p class="mu" style="margin:8px 0 20px">Для цього акаунта роль ще не збережена</p><div class="row"><button class="btn" data-r="customer">Замовник</button><button class="btn" data-r="courier">Кур'єр</button></div></div></div>`);
     gsap.from('#rm .glass',{scale:.85,opacity:0,duration:.5,ease:'back.out(1.7)'});
@@ -83,7 +84,7 @@
 
     function shell(){
     const tabs=me.role==='courier'?[['catalog','Каталог']]:[['order','Замовлення'],['couriers',"Кур'єри"]];tabs.push(['cabinet','Кабінет']);
-    $('#app').innerHTML=`<nav class="glass"><span class="logo">ORVIO</span>${tabs.map(t=>`<button class="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}<span class="sp"></span><button class="btn gh sm" id="out">Вийти</button></nav><main id="main"></main>`;
+    $('#app').innerHTML=`<nav class="glass"><img src="orvio_logo.png" alt="ORVIO" class="logo-img">${tabs.map(t=>`<button class="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}<span class="sp"></span><button class="btn gh sm" id="out">Вийти</button></nav><main id="main"></main>`;
     gsap.from('nav',{y:-40,opacity:0,duration:.7,ease:'power3.out'});
     document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));$('#out').onclick=async()=>{await api('POST','/auth/logout').catch(()=>{});me=null;loginView()};
     }
@@ -102,7 +103,7 @@
       $('#l').innerHTML=d.length?d.slice().reverse().map(orderCard).join(''):'<div class="glass empty" style="grid-column:1/-1">Замовлень не знайдено</div>';enter('#l>*',{y:34,stagger:.05});
       document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('PUT','/orders/'+b.dataset.pick+'/pick');toast('Замовлення взято');load()}
       catch(x){b.disabled=false;toast(x.status===404?'API не дозволив: замовлення належить іншому користувачу':x.message,1)}})};
-    $('#s').onclick=()=>load().catch(x=>toast(x.message,1));$('#r').onclick=()=>{$('#city').value='';load().catch(x=>toast(x.message,1))};$('#city').onkeydown=e=>e.key==='Enter'&&$('#s').click();
+    $('#s').onclick=()=>load().catch(x=>toast(x.message,1));$('#r').onclick=()=>{$('#city').value='';load().catch(x=>toast(x.message,1))};$('#city').onkeydown=e=>{if(e.key==='Enter')$('#s').click()};
     enter('#main>*',{stagger:.1});await load()}
     function order(mn){
     const F=[['category','Категорія','Їжа, документи…'],['city','Місто',''],['location_from','Звідки',''],['location_to','Куди',''],['delivery_fee','Оплата кур\'єру, ₴','']];
